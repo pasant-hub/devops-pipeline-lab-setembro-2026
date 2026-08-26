@@ -3,6 +3,7 @@ FROM nginx:1.30.4-alpine3.24
 LABEL org.opencontainers.image.title="DevOps Pipeline Lab"
 LABEL org.opencontainers.image.description="Aplicação de portfólio para demonstração de pipeline CI/CD"
 LABEL org.opencontainers.image.authors="pasanthub"
+LABEL org.opencontainers.image.source="https://github.com/pasant-hub/devops-pipeline-lab-setembro-2026"
 
 RUN rm /etc/nginx/conf.d/default.conf
 
