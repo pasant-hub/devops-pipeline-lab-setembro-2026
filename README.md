@@ -1,69 +1,79 @@
 # DevOps Pipeline Lab
 
-Laboratório prático de DevOps criado para demonstrar automação, infraestrutura como código, contêineres e pipelines CI/CD em um ambiente local com Windows, Ubuntu/WSL 2, Terraform, Docker e Jenkins.
+Laboratório DevSecOps desenvolvido para demonstrar automação de pipelines, infraestrutura como código, conteinerização, validação e análise de segurança.
 
-> Projeto desenvolvido como parte do meu portfólio profissional para oportunidades nas áreas de DevOps, Cloud e Infraestrutura.
+> Projeto de portfólio voltado para oportunidades em DevOps, Cloud e Infraestrutura.
 
-## Status do projeto
+## Status
 
-> Em desenvolvimento
+**MVP concluído e funcional.**
 
-- [x] Ambiente Ubuntu 22.04 no WSL 2
-- [x] Instalação do Terraform
-- [x] Docker Desktop integrado ao WSL 2
-- [x] Jenkins executado em contêiner
-- [ ] Configuração Terraform do laboratório
-- [ ] Aplicação web conteinerizada
-- [ ] Orquestração com Docker Compose
-- [ ] Pipeline como código com Jenkins
-- [ ] Validações de qualidade e segurança
-- [ ] Automação complementar com GitHub Actions
-- [ ] Documentação e evidências finais
+- [x] Ubuntu 22.04 no WSL 2
+- [x] Terraform
+- [x] Aplicação web com Nginx
+- [x] Docker e Docker Compose
+- [x] Jenkins em container
+- [x] Agente Jenkins dedicado
+- [x] Pipeline como código
+- [x] Validação do Terraform
+- [x] Build da imagem Docker
+- [x] Teste automatizado do container
+- [x] Análise de vulnerabilidades com Trivy
+- [x] Limpeza automática dos recursos de teste
+- [ ] GitHub Actions
+- [ ] Deploy demonstrativo em nuvem
 
 ## Objetivo
 
-Construir um pipeline local e reproduzível que seja capaz de:
+Construir um ambiente local e reproduzível capaz de:
 
-1. Validar arquivos Terraform.
-2. Verificar formatação e qualidade do código.
-3. Construir uma aplicação em imagem Docker.
-4. Executar testes e verificações de segurança.
-5. Controlar as etapas pelo Jenkins.
-6. Exigir aprovação antes de operações sensíveis.
-7. Documentar decisões, erros encontrados e soluções aplicadas.
+1. Obter o código-fonte do GitHub.
+2. Verificar a formatação dos arquivos Terraform.
+3. Inicializar e validar a configuração Terraform.
+4. Construir uma imagem Docker da aplicação.
+5. Analisar vulnerabilidades com Trivy.
+6. Executar um container temporário.
+7. Validar a aplicação por meio de health check.
+8. Remover os recursos temporários mesmo em caso de falha.
 
 ## Arquitetura
 
 ```text
 Windows
-  |
-  +-- Docker Desktop
-  |
-  +-- Ubuntu 22.04 no WSL 2
-        |
-        +-- Git
-        +-- Terraform
-        +-- Docker CLI
-        |
-        +-- Projeto DevOps Pipeline Lab
-              |
-              +-- Código Terraform
-              +-- Aplicação web
-              +-- Dockerfile
-              +-- Docker Compose
-              +-- Jenkinsfile
-              |
-              +-- Jenkins em contêiner
-                    |
-                    +-- Formatação
-                    +-- Validação
-                    +-- Testes
-                    +-- Build Docker
-                    +-- Análise de segurança
-                    +-- Aprovação
+├── Docker Desktop
+│   ├── Jenkins Controller
+│   ├── Jenkins Agent
+│   └── Containers da aplicação
+│
+└── WSL 2
+    └── Ubuntu 22.04
+        ├── Git
+        ├── Terraform
+        ├── Docker CLI
+        └── Repositório do projeto
+                │
+                v
+             GitHub
+                │
+                v
+             Jenkins
+                │
+                v
+          docker-agent
+                │
+                ├── Terraform fmt
+                ├── Terraform init
+                ├── Terraform validate
+                ├── Docker build
+                ├── Trivy scan
+                ├── Container test
+                └── Limpeza automática
+```
 
+Mais detalhes em [docs/architecture.md](docs/architecture.md).
 
-Tecnologias
+## Tecnologias
+
 - Windows e WSL 2
 - Ubuntu 22.04
 - Git e GitHub
@@ -71,29 +81,14 @@ Tecnologias
 - Docker
 - Docker Compose
 - Jenkins
+- Jenkins Pipeline
 - Nginx
-- GitHub Actions
-- TFLint
-- Checkov ou Trivy
-- Hadolint
+- Trivy
+- Shell Script
 
+## Fluxo do pipeline
 
-Estrutura do repositório
-.
-├── .github/
-│   └── workflows/
-├── app/
-├── docs/
-├── terraform/
-├── .gitignore
-├── docker-compose.yml
-├── Jenkinsfile
-└── README.md
-
-
-Fluxo planejado do pipeline
-
-
+```text
 Checkout
    |
    v
@@ -106,75 +101,188 @@ Terraform Init
 Terraform Validate
    |
    v
-Security Scan
+Docker Build
    |
    v
-Docker Build
+Security Scan
    |
    v
 Container Test
    |
    v
-Manual Approval
-   |
-   v
-Controlled Deployment
+Cleanup
+```
 
+O pipeline utiliza um agente Jenkins dedicado com Java, Git, Terraform e Docker CLI.
 
-Como executar
-As instruções completas serão adicionadas progressivamente na pasta [`docs`](docs/)
+A imagem construída recebe uma identificação baseada no número da execução. O container de teste não publica portas e é removido automaticamente ao final.
 
-Documentos planejados:
+## Segurança
 
-- 01-ubuntu-wsl2.md
-- 02-terraform.md
-- 03-docker.md
-- 04-jenkins.md
-- 05-pipeline.md
-- architecture.md
-- troubleshooting.md
-
-Segurança
-
-Este projeto segue os seguintes princípios:
+O projeto implementa as seguintes práticas:
 
 - Credenciais não são armazenadas no repositório.
-- Arquivos de estado do Terraform não são versionados.
-- O plano Terraform deve ser revisado antes de qualquer aplicação.
-- Operações sensíveis devem exigir aprovação.
-- O controlador Jenkins não deve executar pipelines privilegiados diretamente.
-- Imagens e dependências devem passar por verificações de segurança.
+- Tokens e senhas não são escritos no `Jenkinsfile`.
+- Arquivos `terraform.tfstate` são ignorados pelo Git.
+- O controlador Jenkins não executa diretamente as etapas do pipeline.
+- O build é realizado em um agente dedicado.
+- A imagem Docker é analisada com Trivy.
+- Vulnerabilidades críticas corrigíveis bloqueiam o pipeline.
+- Containers temporários são removidos mesmo em caso de falha.
+- A aplicação permanente não é afetada pelos testes do pipeline.
 
-Desafios documentados
+Resultado inicial da análise:
 
-Durante o desenvolvimento, os problemas encontrados e suas soluções serão registrados em docs/troubleshooting.md.
+```text
+Target: pasanthub/devops-pipeline-lab:local
+Operating System: Alpine Linux
+HIGH: 0
+CRITICAL: 0
+```
 
-Exemplos já identificados:
+## Estrutura do repositório
 
-- Diferença entre comandos do PowerShell e do Ubuntu.
-- Uso do comando wsl no terminal errado.
-- Projeto Terraform sem arquivos de configuração.
-- Configuração da branch principal do Git.
-- Integração entre Docker Desktop e Ubuntu/WSL 2.
+```text
+.
+├── app/
+│   ├── Dockerfile
+│   ├── index.html
+│   └── nginx.conf
+├── docs/
+│   ├── 01-ubuntu-wsl2.md
+│   ├── 02-terraform.md
+│   ├── 03-docker.md
+│   ├── 04-jenkins.md
+│   ├── 05-pipeline.md
+│   ├── architecture.md
+│   └── troubleshooting.md
+├── jenkins-agent/
+│   └── Dockerfile
+├── terraform/
+│   ├── main.tf
+│   ├── outputs.tf
+│   ├── variables.tf
+│   └── versions.tf
+├── .gitignore
+├── docker-compose.yml
+├── Jenkinsfile
+└── README.md
+```
 
-Roadmap
+## Executando a aplicação
 
-- Criar configuração Terraform segura para testes locais
-- Desenvolver aplicação web para demonstração
-- Criar imagem Docker otimizada
-- Configurar Docker Compose
-- Criar pipeline declarativo no Jenkins
-- Adicionar análise de segurança
-- Adicionar workflow no GitHub Actions
-- Publicar evidências e capturas de tela
-- Criar versão demonstrativa em nuvem
+### Pré-requisitos
 
-Autor
+- Docker Desktop
+- Docker Compose
+- Ubuntu no WSL 2
+- Git
+- Terraform
 
-Desenvolvido por pasanthub como projeto de portfólio DevOps.
+Clone o repositório:
 
-Licença
+```bash
+git clone https://github.com/pasant-hub/devops-pipeline-lab-setembro-2026.git
+cd devops-pipeline-lab-setembro-2026
+```
 
-Este projeto será disponibilizado para fins educacionais e de portfólio.
+Valide o Terraform:
 
+```bash
+terraform -chdir=terraform init
+terraform -chdir=terraform fmt -check
+terraform -chdir=terraform validate
+```
 
+Construa e inicie a aplicação:
+
+```bash
+docker compose up -d --build
+```
+
+Verifique o container:
+
+```bash
+docker compose ps
+```
+
+Teste:
+
+```bash
+curl -I http://localhost:8081
+```
+
+A aplicação estará disponível em:
+
+```text
+http://localhost:8081
+```
+
+Para encerrar:
+
+```bash
+docker compose down
+```
+
+## Pipeline Jenkins
+
+O Jenkins obtém o pipeline diretamente deste repositório:
+
+```text
+Definition: Pipeline script from SCM
+SCM: Git
+Branch: */main
+Script Path: Jenkinsfile
+Agent: docker-agent
+```
+
+As instruções completas estão disponíveis em:
+
+- [Configuração do Jenkins](docs/04-jenkins.md)
+- [Execução do pipeline](docs/05-pipeline.md)
+- [Solução de problemas](docs/troubleshooting.md)
+
+## Resultados alcançados
+
+- Pipeline executado a partir de código versionado.
+- Integração entre GitHub e Jenkins.
+- Agente Jenkins conteinerizado.
+- Validação automática de infraestrutura como código.
+- Build reproduzível da aplicação.
+- Análise de vulnerabilidades da imagem.
+- Health check automatizado.
+- Limpeza segura dos recursos de teste.
+- Histórico Git organizado com commits semânticos.
+
+## Desafios documentados
+
+Durante o projeto foram diagnosticados e corrigidos problemas como:
+
+- Uso do comando `wsl` dentro do terminal errado.
+- Terraform sem arquivos de configuração ou estado.
+- Autenticação do GitHub via HTTPS.
+- Configuração incorreta da branch `master` no Jenkins.
+- Repositório duplicado na configuração SCM.
+- Agente Jenkins reiniciando por secret incorreto.
+- Resolução de nomes entre containers Docker.
+- Integração do agente Jenkins com o Docker Desktop.
+
+Consulte [docs/troubleshooting.md](docs/troubleshooting.md).
+
+## Próximas melhorias
+
+- Adicionar GitHub Actions como validação complementar.
+- Adicionar Hadolint para análise do Dockerfile.
+- Publicar relatórios de segurança como artefatos.
+- Configurar aprovação manual para deploy.
+- Criar ambiente demonstrativo em nuvem.
+- Adicionar monitoramento e observabilidade.
+- Implementar backend remoto para o estado Terraform.
+
+## Autor
+
+Desenvolvido por [pasant-hub](https://github.com/pasant-hub) como projeto de portfólio DevOps.
+
+## Licença
+
+Projeto desenvolvido para fins educacionais e demonstração de conhecimentos técnicos.
