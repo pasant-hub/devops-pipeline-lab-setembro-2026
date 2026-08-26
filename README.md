@@ -20,7 +20,7 @@ Laboratório DevSecOps desenvolvido para demonstrar automação de pipelines, in
 - [x] Teste automatizado do container
 - [x] Análise de vulnerabilidades com Trivy
 - [x] Limpeza automática dos recursos de teste
-- [ ] GitHub Actions
+- [x] GitHub Actions
 - [ ] Deploy demonstrativo em nuvem
 
 ## Objetivo
@@ -82,6 +82,7 @@ Mais detalhes em [docs/architecture.md](docs/architecture.md).
 - Docker Compose
 - Jenkins
 - Jenkins Pipeline
+- GitHub Actions
 - Nginx
 - Trivy
 - Shell Script
@@ -116,6 +117,8 @@ Cleanup
 O pipeline utiliza um agente Jenkins dedicado com Java, Git, Terraform e Docker CLI.
 
 A imagem construída recebe uma identificação baseada no número da execução. O container de teste não publica portas e é removido automaticamente ao final.
+
+O workflow complementar do GitHub Actions executa as mesmas validações em pushes para `main` e `feat/**`, em pull requests para `main` e sob demanda.
 
 ## Segurança
 
@@ -154,6 +157,7 @@ CRITICAL: 0
 │   ├── 03-docker.md
 │   ├── 04-jenkins.md
 │   ├── 05-pipeline.md
+│   ├── 06-github-actions.md
 │   ├── architecture.md
 │   └── troubleshooting.md
 ├── jenkins-agent/
@@ -164,6 +168,7 @@ CRITICAL: 0
 │   ├── variables.tf
 │   └── versions.tf
 ├── .gitignore
+├── .github/workflows/ci.yml
 ├── docker-compose.yml
 ├── Jenkinsfile
 └── README.md
@@ -242,6 +247,12 @@ As instruções completas estão disponíveis em:
 - [Execução do pipeline](docs/05-pipeline.md)
 - [Solução de problemas](docs/troubleshooting.md)
 
+## Pipeline GitHub Actions
+
+O workflow de CI valida o Terraform, constrói e analisa a imagem Docker e testa o endpoint de saúde da aplicação em um container temporário.
+
+As instruções completas estão disponíveis em [GitHub Actions](docs/06-github-actions.md).
+
 ## Resultados alcançados
 
 - Pipeline executado a partir de código versionado.
@@ -291,7 +302,6 @@ Consulte [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Próximas melhorias
 
-- Adicionar GitHub Actions como validação complementar.
 - Adicionar Hadolint para análise do Dockerfile.
 - Publicar relatórios de segurança como artefatos.
 - Configurar aprovação manual para deploy.
