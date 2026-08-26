@@ -83,6 +83,7 @@ Mais detalhes em [docs/architecture.md](docs/architecture.md).
 - Jenkins
 - Jenkins Pipeline
 - GitHub Actions
+- GitHub Container Registry
 - Nginx
 - Trivy
 - Shell Script
@@ -120,11 +121,14 @@ A imagem construída recebe uma identificação baseada no número da execução
 
 O workflow complementar do GitHub Actions executa as mesmas validações em pushes para `main` e `feat/**`, em pull requests para `main` e sob demanda.
 
+Após uma execução aprovada em `main`, a imagem validada é publicada no GitHub Container Registry com as tags `latest` e `sha-<commit>`.
+
 ## Segurança
 
 O projeto implementa as seguintes práticas:
 
 - Credenciais não são armazenadas no repositório.
+- A publicação no GHCR usa o `GITHUB_TOKEN`, sem token pessoal armazenado.
 - Tokens e senhas não são escritos no `Jenkinsfile`.
 - Arquivos `terraform.tfstate` são ignorados pelo Git.
 - O controlador Jenkins não executa diretamente as etapas do pipeline.
