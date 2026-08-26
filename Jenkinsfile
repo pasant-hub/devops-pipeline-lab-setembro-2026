@@ -43,7 +43,33 @@ pipeline {
                 sh 'docker build --tag "$IMAGE_NAME" app'
             }
         }
+        stage('Security Scan') {
+            steps {
+                sh '''
+                    docker run --rm \
+                        -v /var/run/docker.sock:/var/run/docker.sock \
+                        -v trivy-cache:/root/.cache/ \
+                        ghcr.io/aquasecurity/trivy:0.74.0 \
+                        image \
+                        --scanners vuln \
+                        --severity HIGH,CRITICAL \
+                        --ignore-unfixed \
+                        --exit-code 0 \
+                        "$IMAGE_NAME"
 
+                    docker run --rm \
+                        -v /var/run/docker.sock:/var/run/docker.sock \
+                        -v trivy-cache:/root/.cache/ \
+                        ghcr.io/aquasecurity/trivy:0.74.0 \
+                        image \
+                        --scanners vuln \
+                        --severity CRITICAL \
+                        --ignore-unfixed \
+                        --exit-code 1 \
+                        "$IMAGE_NAME"
+                '''
+            }
+        }
         stage('Container Test') {
             steps {
                 sh '''
