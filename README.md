@@ -314,14 +314,29 @@ Baixe a imagem:
 
 ```bash
 docker pull ghcr.io/pasant-hub/devops-pipeline-lab-setembro-2026:latest
+```
 
+Execute a aplicação:
+
+```bash
+docker run --rm -p 8081:80 \
+  ghcr.io/pasant-hub/devops-pipeline-lab-setembro-2026:latest
+```
+
+Em outro terminal, valide o endpoint de saúde:
+
+```bash
+curl -f http://localhost:8081/health
+```
+
+A aplicação estará disponível em `http://localhost:8081`.
 
 ## Próximas melhorias
 
 - Adicionar Hadolint para análise do Dockerfile.
 - Publicar relatórios de segurança como artefatos.
 - Configurar aprovação manual para deploy.
-- Criar ambiente demonstrativo em nuvem.
+- Implementar deploy demonstrativo no Azure Container Apps ou AWS ECS/Fargate em uma fase futura, condicionado à disponibilidade de uma assinatura cloud.
 - Adicionar monitoramento e observabilidade.
 - Implementar backend remoto para o estado Terraform.
 
