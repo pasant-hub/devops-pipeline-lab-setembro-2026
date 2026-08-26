@@ -254,6 +254,26 @@ As instruções completas estão disponíveis em:
 - Limpeza segura dos recursos de teste.
 - Histórico Git organizado com commits semânticos.
 
+## Evidências
+
+### Pipeline Jenkins
+
+Execução automatizada dos estágios de validação, build, segurança e teste:
+
+![Estágios do pipeline Jenkins](docs/images/jenkins-pipeline-stages.png)
+
+### Pipeline concluído
+
+Execução finalizada com sucesso:
+
+![Pipeline Jenkins executado com sucesso](docs/images/jenkins-pipeline-success.png)
+
+### Análise de segurança
+
+Análise da imagem Docker com Trivy:
+
+![Análise de vulnerabilidades com Trivy](docs/images/trivy-security-scan.png)
+
 ## Desafios documentados
 
 Durante o projeto foram diagnosticados e corrigidos problemas como:
