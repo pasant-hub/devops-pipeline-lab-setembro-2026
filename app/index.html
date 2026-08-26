@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>DevOps Pipeline Lab</title>
+
+  <style>
+    :root {
+      --background: #08111f;
+      --surface: #111d2e;
+      --border: #263750;
+      --primary: #35c2b2;
+      --secondary: #59a7ff;
+      --text: #f4f7fb;
+      --muted: #9bacc1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top right, #173257, transparent 40%),
+        var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    main {
+      width: min(1080px, 90%);
+      margin: 0 auto;
+      padding: 72px 0;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--primary);
+      background: rgba(17, 29, 46, 0.8);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .status::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 14px var(--primary);
+    }
+
+    h1 {
+      max-width: 800px;
+      margin: 28px 0 16px;
+      font-size: clamp(42px, 8vw, 82px);
+      line-height: 0.98;
+      letter-spacing: -4px;
+    }
+
+    .lead {
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.7;
+    }
+
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 38px 0;
+    }
+
+    .pipeline span {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-family: monospace;
+    }
+
+    .pipeline strong {
+      color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 46px;
+    }
+
+    .card {
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(17, 29, 46, 0.86);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: var(--secondary);
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        letter-spacing: -2px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <span class="status">Aplicação em execução</span>
+
+    <h1>DevOps Pipeline Lab</h1>
+
+    <p class="lead">
+      Projeto de portfólio desenvolvido para demonstrar infraestrutura
+      como código, contêineres, automação e pipelines CI/CD seguros.
+    </p>
+
+    <div class="pipeline">
+      <span>Git</span>
+      <strong>→</strong>
+      <span>Terraform</span>
+      <strong>→</strong>
+      <span>Docker</span>
+      <strong>→</strong>
+      <span>Jenkins</span>
+      <strong>→</strong>
+      <span>Deploy</span>
+    </div>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Infraestrutura como código</h2>
+        <p>
+          Configuração Terraform com formatação, validação,
+          planejamento e controle de estado.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2>Contêineres</h2>
+        <p>
+          Aplicação web servida pelo Nginx em uma imagem Docker
+          reproduzível e preparada para healthcheck.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2>Pipeline CI/CD</h2>
+        <p>
+          Pipeline Jenkins declarativo para executar verificações,
+          testes, análise de segurança e build da imagem.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2>Qualidade e segurança</h2>
+        <ul>
+          <li>Terraform fmt e validate</li>
+          <li>Análise de infraestrutura</li>
+          <li>Validação do Dockerfile</li>
+          <li>Aprovação antes do deploy</li>
+        </ul>
+      </article>
+    </section>
+
+    <footer>
+      Desenvolvido por pasanthub · Portfólio DevOps
+    </footer>
+  </main>
+</body>
+</html>
+
+

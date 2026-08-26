@@ -1,0 +1,21 @@
+services:
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+
+    image: pasanthub/devops-pipeline-lab:local
+    container_name: devops-portfolio-app
+
+    ports:
+      - "8081:80"
+
+    restart: unless-stopped
+
+    networks:
+      - devops-lab
+
+networks:
+  devops-lab:
+    name: devops-lab
+
