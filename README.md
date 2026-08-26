@@ -304,6 +304,18 @@ Durante o projeto foram diagnosticados e corrigidos problemas como:
 
 Consulte [docs/troubleshooting.md](docs/troubleshooting.md).
 
+## Imagem publicada
+
+A imagem Docker validada pelo pipeline está disponível no GitHub Container Registry:
+
+- [GitHub Container Registry](https://github.com/pasant-hub/devops-pipeline-lab-setembro-2026/pkgs/container/devops-pipeline-lab-setembro-2026)
+
+Baixe a imagem:
+
+```bash
+docker pull ghcr.io/pasant-hub/devops-pipeline-lab-setembro-2026:latest
+
+
 ## Próximas melhorias
 
 - Adicionar Hadolint para análise do Dockerfile.
