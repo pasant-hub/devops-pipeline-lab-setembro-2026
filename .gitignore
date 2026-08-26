@@ -1,0 +1,32 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Variáveis e credenciais
+*.tfvars
+*.tfvars.json
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Jenkins
+jenkins-data/
+
+# Sistema e editores
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
