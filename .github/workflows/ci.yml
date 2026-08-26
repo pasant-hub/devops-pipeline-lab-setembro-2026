@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-build-and-test:
+    name: Validate, build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      IMAGE_NAME: devops-pipeline-lab:${{ github.run_id }}
+      TEST_CONTAINER: devops-pipeline-test-${{ github.run_id }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.15.9"
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform -chdir=terraform fmt -check -recursive
+
+      - name: Initialize Terraform
+        run: terraform -chdir=terraform init -backend=false -input=false
+
+      - name: Validate Terraform
+        run: terraform -chdir=terraform validate -no-color
+
+      - name: Build application image
+        run: docker build --tag "$IMAGE_NAME" app
+
+      - name: Report high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Block fixable critical vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}
+          format: table
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Start test container
+        run: docker run --detach --name "$TEST_CONTAINER" "$IMAGE_NAME"
+
+      - name: Check application health
+        shell: bash
+        run: |
+          for attempt in {1..5}; do
+            if docker exec "$TEST_CONTAINER" wget -q --spider http://127.0.0.1/health; then
+              echo "Health check completed successfully"
+              exit 0
+            fi
+
+            echo "Attempt ${attempt}/5"
+            sleep 2
+          done
+
+          docker logs "$TEST_CONTAINER"
+          exit 1
+
+      - name: Clean up test resources
+        if: always()
+        run: docker rm -f "$TEST_CONTAINER" 2>/dev/null || true
